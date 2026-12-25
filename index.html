@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en" data-version="8">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rehnuma Karachi</title>
+<meta name="description" content="A prototype to report problems in Karachi and follow them until they are solved. Not an official government service.">
+<meta name="theme-color" content="#14344C">
+<meta name="apple-mobile-web-app-title" content="Rehnuma">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-v2-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon-v2.png">
+<link rel="preload" href="font-urdu.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-broom" viewBox="0 0 48 48"><path d="M33 4l5 3-13 20-5-3z" fill="#C97F45"/><path d="M17 22l11 7-2 5-12-8z" fill="#AC4F37"/><path d="M14 26l12 8q-3 9-12 10L3 39q8-4 11-13z" fill="#F7A41D"/><path d="M12 33l-5 7M17 35l-4 8" stroke="#AC4F37" stroke-width="2"/><path d="M36 28l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#FFF4DC"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 48 48"><path d="M24 4q15 18 15 27a15 15 0 0 1-30 0q0-9 15-27z" fill="#BFE6E2"/><path d="M24 4q15 18 15 27a15 15 0 0 1-15 15z" fill="#5EB5B3"/><path d="M16 31a8 8 0 0 0 7 8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></symbol>
+  <symbol id="i-bus" viewBox="0 0 48 48"><rect x="4" y="10" width="40" height="26" rx="5" fill="#AC4F37"/><path d="M8 15h8v9H8zM19 15h8v9h-8zM30 15h10v9H30z" fill="#FFF4DC"/><path d="M4 28h40v4H4z" fill="#1C5B2E"/><circle cx="14" cy="37" r="5" fill="#14344C"/><circle cx="34" cy="37" r="5" fill="#14344C"/><circle cx="14" cy="37" r="2" fill="#FFF4DC"/><circle cx="34" cy="37" r="2" fill="#FFF4DC"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 48 48"><path d="M24 3l17 6v14q0 15-17 22Q7 38 7 23V9z" fill="#FFF4DC"/><path d="M24 3l17 6v14q0 15-17 22z" fill="#F4C97C"/><path d="M16 24l6 6 11-12" fill="none" stroke="#1C5B2E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#22696D"/><path d="M27 5L11 27h11l-3 16 18-24H26z" fill="#F7A41D"/></symbol>
+  <symbol id="i-bowl" viewBox="0 0 48 48"><path d="M10 22q3-11 14-11t14 11z" fill="#FFF9EE"/><circle cx="19" cy="17" r="2" fill="#F08A24"/><circle cx="27" cy="16" r="2" fill="#1C5B2E"/><circle cx="31" cy="20" r="2" fill="#F08A24"/><path d="M4 22h40q0 14-13 19H17Q4 36 4 22z" fill="#AC4F37"/><path d="M8 29l4-4 4 4-4 4zM20 29l4-4 4 4-4 4zM32 29l4-4 4 4-4 4z" fill="#F7A41D"/></symbol>
+  <symbol id="i-person" viewBox="0 0 48 48"><circle cx="24" cy="15" r="9" fill="#F4C97C"/><path d="M15 14q0-11 9-11t9 11q-4-5-9-5t-9 5z" fill="#14344C"/><path d="M7 45q0-18 17-18t17 18z" fill="#F7A41D"/><path d="M19 27l5 7 5-7z" fill="#FFF4DC"/></symbol>
+  <symbol id="i-office" viewBox="0 0 48 48"><path d="M5 18L24 6l19 12z" fill="#AC4F37"/><path d="M8 18h32v24H8z" fill="#F4C97C"/><path d="M12 23h5v14h-5zM31 23h5v14h-5z" fill="#1C5B2E"/><path d="M20 42V30q0-4 4-6 4 2 4 6v12z" fill="#22696D"/><path d="M4 42h40v3H4z" fill="#FFF4DC"/></symbol>
+  <symbol id="n-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></symbol>
+  <symbol id="n-report" viewBox="0 0 24 24"><path d="M4 3h2v18H4zM7 4h13l-4 5 4 5H7z"/></symbol>
+  <symbol id="n-map" viewBox="0 0 24 24"><path d="M12 2a7.5 7.5 0 0 0-7.5 7.5C4.5 15 12 22 12 22s7.5-7 7.5-12.5A7.5 7.5 0 0 0 12 2zm0 10a2.8 2.8 0 1 1 0-5.6 2.8 2.8 0 0 1 0 5.6z"/></symbol>
+  <symbol id="n-mine" viewBox="0 0 24 24"><path d="M5 3h14v18H5zm3 4v2h8V7zm0 4v2h8v-2zm0 4v2h5v-2z" fill-rule="evenodd"/></symbol>
+</svg>
+
+<header class="bar" id="bar" hidden>
+  <img src="logo-v2.png" alt="Rehnuma Karachi, رہنما کراچی" width="90" height="90">
+  <a class="back" id="back" href="#home" aria-label="Back, واپس جائیں">&#8592;</a>
+</header>
+
+<div class="strip"><span class="en">Prototype. Not an official government service.</span><span class="ur" lang="ur" dir="rtl">یہ آزمائشی ایپ ہے۔ یہ سرکاری سروس نہیں ہے۔</span></div>
+
+<main id="main">
+  <div class="note warn live" id="liveError" role="alert" hidden></div>
+  <div class="empty" id="loading"><span class="en">Opening the app...</span><span class="ur" lang="ur" dir="rtl">ایپ کھل رہی ہے...</span></div>
+
+  <!-- START -->
+  <section id="screen-start" class="screen" hidden>
+    <div class="hero">
+      <div class="pill"><span class="en">Prototype. Not an official government service.</span><span class="ur" lang="ur" dir="rtl">یہ آزمائشی ایپ ہے۔ یہ سرکاری سروس نہیں ہے۔</span></div>
+      <div class="brand">
+        <h1 tabindex="-1"><img src="logo-v2.png" alt="Rehnuma Karachi, رہنما کراچی" width="90" height="90"></h1>
+      </div>
+      <div class="sky"><img class="scene" src="header.gif" width="498" height="342" alt="Moving picture of Teen Talwar in Karachi, with cars, a motorbike and a rickshaw. کراچی کی تین تلوار، گاڑیوں، موٹر سائیکل اور رکشے کی متحرک تصویر"></div>
+    </div>
+    <div class="pad">
+      <div class="note warn" id="setupNote" hidden><span class="en">Setup is not finished. Put your Firebase settings in firebase-config.js. README.md shows how.</span><span class="ur" lang="ur" dir="rtl">سیٹ اپ ابھی مکمل نہیں۔ فائر بیس کی سیٹنگز firebase-config.js میں لکھیں۔ طریقہ README.md میں ہے۔</span></div>
+      <h2><span class="en">Who are you?</span><span class="ur" lang="ur" dir="rtl">آپ کون ہیں؟</span></h2>
+      <a class="role public" href="#join"><svg aria-hidden="true"><use href="#i-person"/></svg><div><b><span class="en">Public</span><span class="ur" lang="ur" dir="rtl">عوام</span></b><div><span class="en">Report a problem and follow it</span><span class="ur" lang="ur" dir="rtl">مسئلہ بتائیں اور اس کا حال دیکھیں</span></div></div></a>
+      <a class="role dept" href="#login"><svg aria-hidden="true"><use href="#i-office"/></svg><div><b><span class="en">Department</span><span class="ur" lang="ur" dir="rtl">شعبہ</span></b><div><span class="en">See and answer complaints</span><span class="ur" lang="ur" dir="rtl">شکایتیں دیکھیں اور جواب دیں</span></div></div></a>
+      <button class="btn install" data-install type="button"><span class="en">Install app on this phone</span><span class="ur" lang="ur" dir="rtl">ایپ اس فون میں انسٹال کریں</span></button>
+      <div class="note"><span class="en">This app is a demo for learning. No government office reads it. In a real emergency, call 15 or 1122.</span><span class="ur" lang="ur" dir="rtl">یہ ایپ سیکھنے کے لیے بنائی گئی ہے۔ کوئی سرکاری دفتر اسے نہیں دیکھتا۔ اصلی ایمرجنسی میں 15 یا 1122 پر کال کریں۔</span></div>
+      <button class="btn danger wide" id="resetOpen" type="button"><span class="en">Reset Demo</span><span class="ur" lang="ur" dir="rtl">ڈیمو دوبارہ شروع کریں</span></button>
+      <div class="hint" id="version"></div>
+    </div>
+  </section>
+
+  <!-- DEPARTMENT SIGN-IN -->
+  <section id="screen-login" class="screen pad" hidden>
+    <h1 tabindex="-1"><span class="en">Department sign-in</span><span class="ur" lang="ur" dir="rtl">شعبے کا سائن اِن</span></h1>
+    <form id="loginForm" class="panel" novalidate>
+      <fieldset>
+        <legend><span class="en">Choose your department</span><span class="ur" lang="ur" dir="rtl">اپنا شعبہ چنیں</span></legend>
+        <div class="chips" id="deptChips"></div>
+      </fieldset>
+      <label><span class="en">Secret access code</span><span class="ur" lang="ur" dir="rtl">خفیہ کوڈ</span>
+        <input id="accessCode" type="password" autocomplete="current-password" maxlength="100">
+      </label>
+      <div class="error" id="loginError" role="alert"></div>
+      <button class="btn primary" type="submit"><span class="en">Sign in</span><span class="ur" lang="ur" dir="rtl">سائن اِن کریں</span></button>
+    </form>
+  </section>
+
+  <!-- DEPARTMENT: LIST -->
+  <section id="screen-desk" class="screen pad" hidden>
+    <div class="feature" id="deskHead"></div>
+    <div class="choices filter" id="deskFilter"></div>
+    <div id="deskList"></div>
+    <button class="btn plain" id="signOut" type="button"><span class="en">Sign out</span><span class="ur" lang="ur" dir="rtl">سائن آؤٹ کریں</span></button>
+  </section>
+
+  <!-- DEPARTMENT: ONE COMPLAINT -->
+  <section id="screen-case" class="screen pad" hidden>
+    <h1 tabindex="-1"><span class="en">Complaint</span><span class="ur" lang="ur" dir="rtl">شکایت</span></h1>
+    <div id="caseBody"></div>
+    <div id="caseMap" aria-label="Map of this complaint, اس شکایت کا نقشہ"></div>
+  </section>
+
+
+  <!-- HOME -->
+  <section id="screen-home" class="screen" hidden>
+    <div class="hero">
+      <div class="pill"><span class="en">Prototype. Not an official government service.</span><span class="ur" lang="ur" dir="rtl">یہ آزمائشی ایپ ہے۔ یہ سرکاری سروس نہیں ہے۔</span></div>
+      <div class="brand">
+        <h1 tabindex="-1"><img src="logo-v2.png" alt="Rehnuma Karachi, رہنما کراچی" width="90" height="90"></h1>
+      </div>
+      <div class="sky"><img class="scene" src="header.gif" width="498" height="342" alt="Moving picture of Teen Talwar in Karachi, with cars, a motorbike and a rickshaw. کراچی کی تین تلوار، گاڑیوں، موٹر سائیکل اور رکشے کی متحرک تصویر"></div>
+    </div>
+    <div class="pad">
+      <h2 id="hello"></h2>
+      <nav class="cards" id="cards" aria-label="Services, سہولتیں"></nav>
+      <a class="btn plain" href="#start"><span class="en">Go to start screen</span><span class="ur" lang="ur" dir="rtl">پہلی اسکرین پر جائیں</span></a>
+    </div>
+  </section>
+
+  <!-- REPORT -->
+  <section id="screen-report" class="screen pad" hidden>
+    <h1 tabindex="-1"><span class="en">Report a problem</span><span class="ur" lang="ur" dir="rtl">مسئلے کی رپورٹ کریں</span></h1>
+    <form id="reportForm" novalidate>
+      <fieldset>
+        <legend><span class="en">Category</span><span class="ur" lang="ur" dir="rtl">قسم</span></legend>
+        <div class="chips" id="chips"></div>
+      </fieldset>
+      <label><span class="en">Your name</span><span class="ur" lang="ur" dir="rtl">آپ کا نام</span>
+        <input id="reportName" type="text" maxlength="40" autocomplete="name" dir="auto">
+      </label>
+      <label><span class="en">Area name</span><span class="ur" lang="ur" dir="rtl">علاقے کا نام</span>
+        <select id="area"></select>
+      </label>
+      <label id="otherAreaBox" hidden><span class="en">Write the area name</span><span class="ur" lang="ur" dir="rtl">علاقے کا نام لکھیں</span>
+        <input id="otherArea" type="text" maxlength="40" autocomplete="off" dir="auto">
+      </label>
+      <fieldset>
+        <legend><span class="en">Full address or GPS</span><span class="ur" lang="ur" dir="rtl">پورا پتہ یا جی پی ایس</span></legend>
+        <button class="btn teal" id="gps" type="button"><span class="en">Use my GPS location</span><span class="ur" lang="ur" dir="rtl">میری جگہ خود معلوم کریں</span></button>
+        <div class="hint" id="gpsStatus" role="status"></div>
+        <label><span class="en">Full address</span><span class="ur" lang="ur" dir="rtl">پورا پتہ</span>
+          <input id="address" type="text" maxlength="160" autocomplete="off" dir="auto" aria-describedby="addressHint">
+        </label>
+        <div class="hint under" id="addressHint"><span class="en">Example: House 12, Street 4, near Empress Market</span><span class="ur" lang="ur" dir="rtl">مثال: مکان 12، گلی 4، ایمپریس مارکیٹ کے قریب</span></div>
+      </fieldset>
+      <fieldset>
+        <legend><span class="en">Problem title</span><span class="ur" lang="ur" dir="rtl">مسئلے کا عنوان</span></legend>
+        <div class="choices" id="problems"></div>
+      </fieldset>
+      <label id="otherProblemBox" hidden><span class="en">Write the problem title</span><span class="ur" lang="ur" dir="rtl">مسئلے کا عنوان لکھیں</span>
+        <input id="otherProblem" type="text" maxlength="80" autocomplete="off" dir="auto">
+      </label>
+      <label><span class="en">More details (optional)</span><span class="ur" lang="ur" dir="rtl">مزید تفصیل (ضروری نہیں)</span>
+        <textarea id="details" rows="2" maxlength="300" dir="auto"></textarea>
+      </label>
+      <div class="note"><span class="en">Prototype: this does not reach any government office. In danger, call 15 or 1122.</span><span class="ur" lang="ur" dir="rtl">یہ آزمائشی ایپ ہے۔ رپورٹ کسی سرکاری دفتر کو نہیں جاتی۔ خطرہ ہو تو 15 یا 1122 پر کال کریں۔</span></div>
+      <div class="error" id="reportError" role="alert"></div>
+      <button class="btn primary" id="sendReport" type="submit"><span class="en">Send Report</span><span class="ur" lang="ur" dir="rtl">رپورٹ بھیجیں</span></button>
+    </form>
+  </section>
+
+  <!-- MAP -->
+  <section id="screen-map" class="screen" hidden>
+    <div class="pad maphead">
+      <h1 tabindex="-1"><span class="en">Problem map</span><span class="ur" lang="ur" dir="rtl">مسئلوں کا نقشہ</span></h1>
+      <div class="row">
+        <button class="btn primary" id="demo" type="button"><span class="en">Show demo problem</span><span class="ur" lang="ur" dir="rtl">ڈیمو مسئلہ دکھائیں</span></button>
+        <button class="btn plain" id="clearDemo" type="button" hidden><span class="en">Clear demos</span><span class="ur" lang="ur" dir="rtl">ڈیمو ہٹائیں</span></button>
+      </div>
+      <div class="hint" id="mapStatus" role="status"></div>
+    </div>
+    <div id="leaflet" aria-label="Map of reported problems in Karachi, کراچی کے مسئلوں کا نقشہ"></div>
+  </section>
+
+  <!-- MY REPORTS -->
+  <section id="screen-mine" class="screen pad" hidden>
+    <h1 tabindex="-1"><span class="en">My Reports</span><span class="ur" lang="ur" dir="rtl">میری رپورٹس</span></h1>
+    <div id="reportList"></div>
+  </section>
+
+  <!-- SAAF KARACHI -->
+  <section id="screen-saaf" class="screen pad" hidden>
+    <div class="feature" data-cat="saaf"></div>
+    <h2><span class="en">What did you see?</span><span class="ur" lang="ur" dir="rtl">آپ نے کیا دیکھا؟</span></h2>
+    <div class="quick" data-quick="saaf"></div>
+    <h2><span class="en">Who to call</span><span class="ur" lang="ur" dir="rtl">کس کو کال کریں</span></h2>
+    <div class="calls" data-calls="1128 1299"></div>
+  </section>
+
+  <!-- PAANI -->
+  <section id="screen-paani" class="screen pad" hidden>
+    <div class="feature" data-cat="paani"></div>
+    <h2><span class="en">What is the problem?</span><span class="ur" lang="ur" dir="rtl">مسئلہ کیا ہے؟</span></h2>
+    <div class="quick" data-quick="paani"></div>
+    <h2><span class="en">Who to call</span><span class="ur" lang="ur" dir="rtl">کس کو کال کریں</span></h2>
+    <div class="calls" data-calls="1334"></div>
+    <h2><span class="en">Save water today</span><span class="ur" lang="ur" dir="rtl">آج سے پانی بچائیں</span></h2>
+    <div class="tips">
+      <div><span class="en">Turn off the motor when the tank is full.</span><span class="ur" lang="ur" dir="rtl">ٹینک بھر جائے تو موٹر بند کر دیں۔</span></div>
+      <div><span class="en">Wash the car or floor with a bucket, not a pipe.</span><span class="ur" lang="ur" dir="rtl">گاڑی یا فرش پائپ سے نہیں، بالٹی سے دھوئیں۔</span></div>
+      <div><span class="en">Clean your water tank every few months and keep it covered.</span><span class="ur" lang="ur" dir="rtl">پانی کا ٹینک ہر چند مہینے بعد صاف کریں اور ڈھک کر رکھیں۔</span></div>
+    </div>
+  </section>
+
+  <!-- SAFAR -->
+  <section id="screen-safar" class="screen pad" hidden>
+    <div class="feature" data-cat="safar"></div>
+    <h2><span class="en">Sample routes and fares</span><span class="ur" lang="ur" dir="rtl">چند راستے اور کرائے</span></h2>
+    <label><span class="en">Find a place or route</span><span class="ur" lang="ur" dir="rtl">جگہ یا روٹ تلاش کریں</span>
+      <input id="routeSearch" type="search" autocomplete="off" dir="auto" aria-describedby="searchHint">
+    </label>
+    <div class="hint under" id="searchHint"><span class="en">Example: Tower, Numaish or R1</span><span class="ur" lang="ur" dir="rtl">مثال: ٹاور، نمائش یا آر 1</span></div>
+    <div id="routeList"></div>
+    <div class="note"><span class="en">These are samples, checked in December 2026. Routes and fares change, so ask the conductor before you travel.</span><span class="ur" lang="ur" dir="rtl">یہ صرف مثالیں ہیں جو دسمبر 2026 میں دیکھی گئیں۔ راستے اور کرائے بدلتے رہتے ہیں، اس لیے سفر سے پہلے کنڈکٹر سے پوچھ لیں۔</span></div>
+    <a class="btn plain" href="#report-safar"><span class="en">Report a road or bus problem</span><span class="ur" lang="ur" dir="rtl">سڑک یا بس کا مسئلہ بتائیں</span></a>
+  </section>
+
+  <!-- MEHFOOZ -->
+  <section id="screen-mehfooz" class="screen pad" hidden>
+    <div class="feature" data-cat="mehfooz"></div>
+    <div class="sos">
+      <div class="tag"><span class="en">DEMO ONLY</span><span class="ur" lang="ur" dir="rtl">صرف ڈیمو</span></div>
+      <button id="sos" type="button"></button>
+      <div id="sosStatus" role="status"><span class="en">This button is for practice. It does not call or message anyone.</span><span class="ur" lang="ur" dir="rtl">یہ بٹن صرف مشق کے لیے ہے۔ اس سے کسی کو کال یا میسج نہیں جاتا۔</span></div>
+    </div>
+    <h2><span class="en">Real emergency numbers</span><span class="ur" lang="ur" dir="rtl">اصلی ایمرجنسی نمبر</span></h2>
+    <div class="calls" data-calls="15 1122 16 115 102"></div>
+    <a class="btn plain" href="#report-mehfooz"><span class="en">Report a safety problem</span><span class="ur" lang="ur" dir="rtl">حفاظت کا مسئلہ بتائیں</span></a>
+  </section>
+
+  <!-- BIJLI -->
+  <section id="screen-bijli" class="screen pad" hidden>
+    <div class="feature" data-cat="bijli"></div>
+    <h2><span class="en">Bill calculator</span><span class="ur" lang="ur" dir="rtl">بل کا حساب</span></h2>
+    <form id="billForm" class="panel">
+      <label><span class="en">Units used this month</span><span class="ur" lang="ur" dir="rtl">اس مہینے کے یونٹ</span>
+        <input id="units" type="number" inputmode="decimal" min="0" step="any">
+      </label>
+      <label><span class="en">Rate for one unit (Rs)</span><span class="ur" lang="ur" dir="rtl">ایک یونٹ کی قیمت (روپے)</span>
+        <input id="rate" type="number" inputmode="decimal" min="0" step="any">
+      </label>
+      <div class="two">
+        <label><span class="en">Fixed charges (Rs)</span><span class="ur" lang="ur" dir="rtl">مقررہ رقم (روپے)</span>
+          <input id="fixed" type="number" inputmode="decimal" min="0" step="any">
+        </label>
+        <label><span class="en">Taxes (%)</span><span class="ur" lang="ur" dir="rtl">ٹیکس (فیصد)</span>
+          <input id="tax" type="number" inputmode="decimal" min="0" step="any">
+        </label>
+      </div>
+      <output id="billOut" for="units rate fixed tax"></output>
+    </form>
+    <div class="note"><span class="en">Rs 35 per unit and 20% tax are only samples. Type the real rate from your K-Electric bill for a better estimate.</span><span class="ur" lang="ur" dir="rtl">35 روپے فی یونٹ اور 20 فیصد ٹیکس صرف مثال ہیں۔ بہتر اندازے کے لیے اپنے کے الیکٹرک بل سے اصل قیمت لکھیں۔</span></div>
+    <h2><span class="en">Who to call</span><span class="ur" lang="ur" dir="rtl">کس کو کال کریں</span></h2>
+    <div class="calls" data-calls="118"></div>
+    <a class="btn plain" href="#report-bijli"><span class="en">Report a power problem</span><span class="ur" lang="ur" dir="rtl">بجلی کا مسئلہ بتائیں</span></a>
+  </section>
+
+  <!-- KHIDMAT -->
+  <section id="screen-khidmat" class="screen pad" hidden>
+    <div class="feature" data-cat="khidmat"></div>
+    <h2><span class="en">Donate food</span><span class="ur" lang="ur" dir="rtl">کھانا عطیہ کریں</span></h2>
+    <form id="foodForm" class="panel" novalidate>
+      <label><span class="en">What food?</span><span class="ur" lang="ur" dir="rtl">کون سا کھانا ہے؟</span>
+        <input id="fFood" type="text" maxlength="80" dir="auto">
+      </label>
+      <div class="two">
+        <label><span class="en">For how many?</span><span class="ur" lang="ur" dir="rtl">کتنے لوگوں کے لیے؟</span>
+          <input id="fServes" type="number" inputmode="numeric" min="1" step="1">
+        </label>
+        <label><span class="en">Use before</span><span class="ur" lang="ur" dir="rtl">کب تک کھا لیں؟</span>
+          <input id="fBefore" type="time">
+        </label>
+      </div>
+      <label><span class="en">Pickup place</span><span class="ur" lang="ur" dir="rtl">کھانا کہاں سے لینا ہے؟</span>
+        <input id="fPlace" type="text" maxlength="120" dir="auto">
+      </label>
+      <div class="error" id="foodError" role="alert"></div>
+      <button class="btn primary" id="sendFood" type="submit"><span class="en">Send donation</span><span class="ur" lang="ur" dir="rtl">عطیہ بھیجیں</span></button>
+    </form>
+    <div class="note"><span class="en">This goes to the Khidmat department in this prototype. You will get a tracking code in My Reports.</span><span class="ur" lang="ur" dir="rtl">یہ اس آزمائشی ایپ کے خدمت شعبے کو جاتا ہے۔ آپ کو میری رپورٹس میں ٹریکنگ کوڈ ملے گا۔</span></div>
+    <a class="btn plain" href="#report-khidmat"><span class="en">Report someone who needs help</span><span class="ur" lang="ur" dir="rtl">کسی ضرورت مند کے بارے میں بتائیں</span></a>
+  </section>
+</main>
+
+<nav class="tabs" id="tabs" aria-label="Main menu, مین مینو">
+  <a href="#home"><svg aria-hidden="true"><use href="#n-home"/></svg><span class="en">Home</span><span class="ur" lang="ur" dir="rtl">ہوم</span></a>
+  <a href="#report"><svg aria-hidden="true"><use href="#n-report"/></svg><span class="en">Report</span><span class="ur" lang="ur" dir="rtl">رپورٹ</span></a>
+  <a href="#map"><svg aria-hidden="true"><use href="#n-map"/></svg><span class="en">Map</span><span class="ur" lang="ur" dir="rtl">نقشہ</span></a>
+  <a href="#mine"><svg aria-hidden="true"><use href="#n-mine"/></svg><i class="dot" id="dot" hidden></i><span class="en">My Reports</span><span class="ur" lang="ur" dir="rtl">میری رپورٹس</span></a>
+</nav>
+
+<div class="toast" id="toast" role="status"></div>
+
+<dialog id="popup" aria-labelledby="popupBody">
+  <div id="popupBody"></div>
+  <form method="dialog"><button class="btn primary"><span class="en">OK</span><span class="ur" lang="ur" dir="rtl">ٹھیک ہے</span></button></form>
+</dialog>
+
+<!-- Public sign-in -->
+<dialog id="signIn" aria-label="Sign In, سائن اِن">
+  <form id="joinForm" novalidate>
+    <label><span class="en">Your name</span><span class="ur" lang="ur" dir="rtl">آپ کا نام</span>
+      <input id="joinName" type="text" maxlength="40" autocomplete="name" dir="auto">
+    </label>
+    <div class="error" id="joinError" role="alert"></div>
+    <button class="btn primary" type="submit"><span class="en">Sign In</span><span class="ur" lang="ur" dir="rtl">سائن اِن کریں</span></button>
+  </form>
+</dialog>
+
+<!-- Reset Demo: works only with the password of the admin account in Firebase -->
+<dialog id="resetBox" aria-labelledby="resetTitle">
+  <h2 id="resetTitle"><span class="en">Reset Demo?</span><span class="ur" lang="ur" dir="rtl">ڈیمو دوبارہ شروع کریں؟</span></h2>
+  <div class="note warn"><span class="en">This deletes all complaints and messages on every phone. They cannot come back.</span><span class="ur" lang="ur" dir="rtl">اس سے ہر فون کی تمام شکایتیں اور پیغامات مٹ جائیں گے۔ وہ واپس نہیں آ سکتے۔</span></div>
+  <form id="resetForm" novalidate>
+    <label><span class="en">Reset code</span><span class="ur" lang="ur" dir="rtl">ری سیٹ کوڈ</span>
+      <input id="resetCode" type="password" maxlength="100" autocomplete="off">
+    </label>
+    <div class="error" id="resetError" role="alert"></div>
+    <div class="actions">
+      <button class="btn primary" type="submit"><span class="en">Delete everything</span><span class="ur" lang="ur" dir="rtl">سب کچھ مٹائیں</span></button>
+      <button class="btn plain" id="resetCancel" type="button"><span class="en">Cancel</span><span class="ur" lang="ur" dir="rtl">منسوخ کریں</span></button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="installHelp">
+  <h2><span class="en">Install the app</span><span class="ur" lang="ur" dir="rtl">ایپ انسٹال کریں</span></h2>
+  <div class="note"><span class="en">iPhone (Safari): press Share, then Add to Home Screen.</span><span class="ur" lang="ur" dir="rtl">آئی فون (سفاری): پہلے شیئر دبائیں، پھر ہوم اسکرین میں شامل کریں۔</span></div>
+  <div class="note"><span class="en">Android (Chrome): press the three dots, then Install app or Add to Home screen.</span><span class="ur" lang="ur" dir="rtl">اینڈرائیڈ (کروم): تین نقطے دبائیں، پھر ایپ انسٹال کریں یا ہوم اسکرین میں شامل کریں۔</span></div>
+  <form method="dialog"><button class="btn primary"><span class="en">OK</span><span class="ur" lang="ur" dir="rtl">ٹھیک ہے</span></button></form>
+</dialog>
+
+<script src="leaflet.js"></script>
+<script src="data.js"></script>
+<script type="module" src="app.js?v=8"></script>
+</body>
+</html>

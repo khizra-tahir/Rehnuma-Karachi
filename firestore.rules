@@ -1,0 +1,109 @@
+rules_version = '2';
+
+// Rehnuma Karachi security rules.
+// Copy this whole file into Firebase console > Firestore > Rules, then press Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Public users sign in anonymously.
+    function isPublic() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider == 'anonymous';
+    }
+
+    // A department account counts only if you made a document for it in "departments".
+    // Making an email account is not enough, so nobody can turn themselves into a department.
+    function isDepartment(category) {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'password'
+        && get(/databases/$(database)/documents/departments/$(request.auth.uid)).data.category == category;
+    }
+
+    // The admin account is only for Reset Demo. Its document in "departments" has category "admin".
+    function isAdmin() {
+      return isDepartment('admin');
+    }
+
+    function codeStart(category) {
+      return {
+        'saaf': 'SAAF', 'paani': 'PANI', 'safar': 'SAFAR',
+        'mehfooz': 'MEHFOOZ', 'bijli': 'BIJLI', 'khidmat': 'KHIDMAT'
+      }[category];
+    }
+
+    function text(value, min, max) {
+      return value is string && value.size() >= min && value.size() <= max;
+    }
+
+    // Text that is not only spaces.
+    function realText(value, max) {
+      return text(value, 1, max) && value.trim().size() > 0;
+    }
+
+    function goodPlace(at) {
+      return at == null || (at is list && at.size() == 2
+        && at[0] is number && at[0] >= -90 && at[0] <= 90
+        && at[1] is number && at[1] >= -180 && at[1] <= 180);
+    }
+
+    function goodNewReport(code, r) {
+      return r.keys().hasOnly(['owner', 'name', 'category', 'problem', 'details', 'address', 'area', 'at', 'approx', 'demo', 'status', 'createdAt'])
+        && r.keys().hasAll(['owner', 'name', 'category', 'problem', 'details', 'address', 'area', 'at', 'approx', 'demo', 'status', 'createdAt'])
+        && r.owner == request.auth.uid
+        && r.category in ['saaf', 'paani', 'safar', 'mehfooz', 'bijli', 'khidmat']
+        && code.matches(codeStart(r.category) + '-[1-9][0-9]{3}')
+        && realText(r.name, 40)
+        && realText(r.problem, 80)
+        && text(r.details, 0, 400)
+        && text(r.address, 0, 160)
+        && text(r.area, 0, 40)
+        // Every report needs an area name. Demos and food donations have only an address.
+        && (r.area.trim().size() > 0 || r.demo == true || r.category == 'khidmat')
+        && goodPlace(r.at)
+        && (r.at != null || r.address.size() > 0)
+        && r.approx is bool
+        && r.demo is bool
+        && r.status == 'new'
+        && r.createdAt == request.time;
+    }
+
+    // There are three statuses: new, in_progress, completed.
+    // Reports from older versions: "progress" counts as in_progress, "resolved" counts as completed,
+    // and any other old status counts as new.
+    function isNew() {
+      return !(resource.data.status in ['in_progress', 'progress', 'completed', 'resolved']);
+    }
+    function isStarted() {
+      return resource.data.status in ['in_progress', 'progress'];
+    }
+
+    // Status can only move one step forward. Nothing else in the report can change.
+    function moveTo(to, timeField) {
+      return request.resource.data.status == to
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', timeField])
+        && request.resource.data[timeField] == request.time;
+    }
+
+    match /reports/{code} {
+      allow read: if (isPublic() && resource.data.owner == request.auth.uid)
+                  || isDepartment(resource.data.category)
+                  || isAdmin();
+      allow create: if isPublic() && goodNewReport(code, request.resource.data);
+      allow update: if isDepartment(resource.data.category)
+                    && ((isNew() && moveTo('in_progress', 'progressAt'))
+                     || (isStarted() && moveTo('completed', 'completedAt')));
+      // People can remove their own report before the work has started, or their own demo.
+      // Only the admin account can delete everybody's reports.
+      allow delete: if (isPublic() && resource.data.owner == request.auth.uid
+                        && (isNew() || resource.data.demo == true))
+                    || isAdmin();
+    }
+
+    // Only you can make these, in the Firebase console. An account can read its own.
+    match /departments/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow list, write: if false;
+    }
+
+    // Everything else is closed.
+  }
+}
